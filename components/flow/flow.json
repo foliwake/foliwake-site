@@ -55,7 +55,7 @@
       "releasePage": "release 7 · 1 page",
       "releaseCode": "code release · every page",
       "delivery": "Delivery",
-      "deliveryKind": "Docker or Worker",
+      "deliveryKind": "Serves the published pages",
       "site": "Your site",
       "before": "Hello",
       "after": "Hello, world",
