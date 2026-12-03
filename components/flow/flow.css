@@ -1,0 +1,474 @@
+/* flow: how one change goes live. Above the stations (the text of record), flow.js builds a diagram of paper slips
+   joined by rules that fill with ink, step by step: sources → Foliwake (preview, publish) → your storage → delivery
+   → your site. Two scenarios: "edit" (one page) and "style" (a code release, every page). Horizontal ≥ 64rem.
+   HTML: <div data-component="flow">[<h2 data-field="title">]<ul data-field="stations"><li data-item>
+   <strong>Name.</strong> text</li>…</ul>[<div data-field="note"><p>…</div>]; flow.js adds .flow-stage-area. */
+
+@layer blocks {
+  [data-component="flow"] {
+    --flow-ink: var(--color-accent, #0b603c);
+    --flow-rule: var(--color-border, #bfcbbf);
+    --flow-paper: var(--color-page, #eef2ec);
+    /* The two paths: a text edit is a proof correction (vermilion), a style change is site code (process cyan). */
+    --flow-edit-ink: var(--flow-host-edit-ink, var(--color-mark, #b23a1d));
+    --flow-code-ink: var(--flow-host-code-ink, var(--color-process, #0a6584));
+    --flow-in: 650ms var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+    --flow-out: 220ms ease-out;
+
+    & [data-field="title"] {
+      margin: 0 0 1.5rem;
+      font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
+    }
+
+    /* The stations: ruled columns of real text. */
+    & [data-field="stations"] {
+      display: grid;
+      gap: 1.25rem 2.5rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-item] {
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--flow-rule);
+      color: var(--color-muted, #48584e);
+    }
+
+    & [data-item] strong {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-family: var(--font-display, Georgia, serif);
+      font-size: 1.4rem;
+      font-weight: 450;
+      line-height: 1.2;
+      color: var(--color-text, #15261c);
+    }
+
+    & [data-field="note"] { margin-top: 2.5rem; }
+
+    & [data-field="note"] p {
+      margin: 0;
+      font-family: var(--font-display, Georgia, serif);
+      font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.55rem);
+      font-style: italic;
+      line-height: 1.35;
+      color: var(--color-text, #15261c);
+    }
+  }
+
+  /* The scenario buttons, the diagram and its caption. */
+  [data-component="flow"] .flow-stage-area { margin-bottom: 3rem; }
+
+  [data-component="flow"] .flow-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  [data-component="flow"] .flow-controls-label {
+    margin-inline-end: 0.25rem;
+    color: var(--color-muted, #48584e);
+  }
+
+  [data-component="flow"] .flow-button {
+    min-height: 2.75rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--flow-ink);
+    border-radius: var(--radius, 0.375rem);
+    font: 560 0.95rem/1.2 var(--font-body, system-ui, sans-serif);
+    color: var(--flow-ink);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color 160ms ease-out, color 160ms ease-out;
+
+    &:hover { background: color-mix(in srgb, var(--flow-ink) 10%, transparent); }
+
+    &[aria-pressed="true"] {
+      color: var(--color-accent-ink, #eef2ec);
+      background: var(--flow-ink);
+    }
+  }
+
+  [data-component="flow"] .flow-caption {
+    max-width: 62ch;
+    min-height: calc(2 * 1.6em);
+    margin: 1.25rem 0 0;
+    color: var(--color-muted, #48584e);
+  }
+
+  /* A new round snaps back to blank (flow.js fades the diagram in again). */
+  [data-component="flow"] .flow-stage-area.is-resetting *,
+  [data-component="flow"] .flow-stage-area.is-resetting *::after { transition: none !important; }
+
+  /* The ink of the scenario's path, resolved on every element (slips on a dark band use their own inks). */
+  [data-component="flow"] .flow-stage-area[data-scenario="edit"] * { --flow-path: var(--flow-edit-ink); }
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] * { --flow-path: var(--flow-code-ink); }
+
+  /* Each scenario button carries a chip of its path's ink: the colour key of the diagram. */
+  [data-component="flow"] .flow-button::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline-end: 0.55rem;
+    border-radius: 1px;
+    vertical-align: 0.02em;
+    background: var(--flow-edit-ink);
+    box-shadow: 0 0 0 1px var(--color-accent-ink, #eef2ec);
+  }
+
+  [data-component="flow"] .flow-button[data-scenario="style"]::before { background: var(--flow-code-ink); }
+
+  /* Paper slips: they keep the paper's ink wherever the diagram lies (also on the dark "how" band). */
+  [data-component="flow"] :is(.flow-node:not(.flow-sources), .flow-file, .flow-page, .flow-page-behind) {
+    --color-text: var(--slip-ink, #17201b);
+    --color-muted: var(--slip-muted, #4d5651);
+    --color-accent: var(--slip-accent, #0b603c);
+    --flow-rule: var(--slip-rule, #c5cac4);
+    --flow-paper: var(--slip-paper, #f2f3ef);
+    --flow-edit-ink: var(--slip-mark, #b23a1d);
+    --flow-code-ink: var(--slip-process, #0a6584);
+    color: var(--color-text);
+  }
+
+  /* The diagram: vertical by default (phones), slips joined by vertical rules. */
+  [data-component="flow"] .flow-diagram {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 26rem;
+    margin-top: 1.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  [data-component="flow"] .flow-node {
+    padding: 0.8rem 0.95rem 0.9rem;
+    border: 1px solid var(--flow-rule);
+    border-radius: 2px;
+    background: var(--flow-paper);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 20px -16px rgb(0 0 0 / 0.4);
+    transition: border-color var(--flow-out);
+
+    &.is-on {
+      border-color: var(--color-text, #15261c);
+      transition: border-color var(--flow-in);
+    }
+  }
+
+  [data-component="flow"] .flow-title {
+    display: block;
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 1.15rem;
+    font-weight: 450;
+    line-height: 1.2;
+    color: var(--color-text, #15261c);
+  }
+
+  [data-component="flow"] .flow-sub {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--color-muted, #48584e);
+  }
+
+  /* Rules between the slips: ink runs along them when the change passes. */
+  [data-component="flow"] .flow-link {
+    position: relative;
+    justify-self: start;
+    width: 1px;
+    height: 1.75rem;
+    margin-inline-start: 1.5rem;
+    background: var(--flow-rule);
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 -1px;
+      background: var(--flow-path, var(--flow-ink));
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform var(--flow-out);
+    }
+
+    &.is-on::after {
+      transform: scaleY(1);
+      transition: transform var(--flow-in);
+    }
+  }
+
+  /* Sources: two file cards; the one the scenario does not touch stays still and pale. */
+  /* The sources wrapper lays its parts straight into the diagram grid, so each file card has its own rule. */
+  [data-component="flow"] .flow-sources { display: contents; }
+
+  /* The rule of the card the scenario does not touch is never inked. */
+  [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-link-code::after,
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-link-content::after { transform: none; opacity: 0; }
+
+  /* Phones: one column. The changed card sits last, right above the one rule that leaves the sources. */
+  @media (max-width: 63.99rem) {
+    [data-component="flow"] .flow-diagram > * { order: 10; }
+    [data-component="flow"] .flow-sources-intro { order: 0; }
+    [data-component="flow"] .flow-file { order: 1; margin-bottom: 0.6rem; }
+    [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-content,
+    [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-style { order: 2; margin-bottom: 0; }
+    [data-component="flow"] .flow-link-content,
+    [data-component="flow"] .flow-link-code { order: 3; }
+    [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-link-code,
+    [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-link-content { display: none; }
+  }
+
+  [data-component="flow"] .flow-file {
+    padding: 0.65rem 0.8rem 0.7rem;
+    border: 1px solid var(--flow-rule);
+    border-radius: 2px;
+    background: var(--flow-paper);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 20px -16px rgb(0 0 0 / 0.4);
+    transition: opacity var(--flow-out), border-color var(--flow-out);
+  }
+
+  [data-component="flow"] .flow-file-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+  }
+
+  [data-component="flow"] .flow-name {
+    font-family: var(--font-code, monospace);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--color-text, #15261c);
+  }
+
+  [data-component="flow"] .flow-label { color: var(--color-muted, #48584e); font-size: 0.85rem; }
+
+  /* Where content comes from: a heading and the concrete line, above the file cards. */
+  [data-component="flow"] .flow-sources-intro { display: block; margin-bottom: 0.15rem; }
+  [data-component="flow"] .flow-sources-intro .flow-sub { font-size: 0.82rem; line-height: 1.45; }
+
+  [data-component="flow"] .flow-code {
+    display: grid;
+    margin: 0.45rem 0 0;
+    font-family: var(--font-code, monospace);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre;
+    color: var(--color-muted, #48584e);
+  }
+
+  /* The card the scenario does not touch stays still: muted ink, a dashed edge, no lift. */
+  [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-style,
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-content {
+    --color-text: var(--slip-muted, #4d5651);
+    border-style: dashed;
+    box-shadow: none;
+  }
+
+  /* A changing line: the old and the new text share one cell; the new one is set as a proof correction. */
+  [data-component="flow"] .flow-line-change,
+  [data-component="flow"] .flow-page-heading { display: grid; }
+
+  [data-component="flow"] .flow-before,
+  [data-component="flow"] .flow-after {
+    grid-area: 1 / 1;
+    transition: opacity var(--flow-out);
+  }
+
+  [data-component="flow"] .flow-after { opacity: 0; }
+
+  [data-component="flow"] .flow-line-change .flow-after {
+    justify-self: start;
+    margin-inline: -0.2rem;
+    padding-inline: 0.2rem;
+    border-radius: 2px;
+    color: var(--flow-path, var(--color-text));
+    background: color-mix(in srgb, var(--flow-path, var(--flow-ink)) 12%, transparent);
+  }
+
+  [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-sources.is-on .flow-content,
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-sources.is-on .flow-style {
+    border-color: var(--color-text, #15261c);
+    transition: border-color var(--flow-in);
+
+    & .flow-before { opacity: 0; transition: opacity 150ms ease-out; }
+    & .flow-after { opacity: 1; transition: opacity var(--flow-in) 150ms; }
+  }
+
+  /* Foliwake: preview, then publish; each gets a drawn check. */
+  [data-component="flow"] .flow-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.4rem;
+    color: var(--color-muted, #48584e);
+    transition: color var(--flow-out);
+
+    &.is-on { color: var(--color-accent); font-weight: 560; transition: color var(--flow-in); }
+  }
+
+  [data-component="flow"] .flow-check {
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    & path {
+      stroke-dasharray: 12;
+      stroke-dashoffset: 12;
+      transition: stroke-dashoffset var(--flow-out);
+    }
+  }
+
+  [data-component="flow"] .flow-row.is-on .flow-check path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 450ms var(--ease-out, ease-out) 120ms;
+  }
+
+  /* Your storage: releases stack up; the new one is laid on top and never changes. */
+  [data-component="flow"] .flow-releases {
+    display: grid;
+    margin-top: 0.55rem;
+    font-family: var(--font-code, monospace);
+    font-size: 0.74rem;
+  }
+
+  [data-component="flow"] .flow-release {
+    padding-block: 0.3rem;
+    border-top: 1px solid var(--flow-rule);
+    color: var(--color-muted, #48584e);
+  }
+
+  [data-component="flow"] .flow-release-new {
+    display: grid;
+    color: var(--flow-path, var(--flow-ink));
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(-0.35rem);
+    transition: opacity var(--flow-out), transform var(--flow-out);
+
+    & > span { grid-area: 1 / 1; }
+  }
+
+  [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-release-code,
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-release-page { visibility: hidden; }
+
+  [data-component="flow"] .flow-storage.is-on .flow-release-new {
+    opacity: 1;
+    transform: none;
+    transition: opacity var(--flow-in), transform var(--flow-in);
+  }
+
+  /* Your site: the front page and the edges of the pages behind it. */
+  [data-component="flow"] .flow-pages {
+    display: grid;
+    margin: 0.6rem 0.75rem 0 0;
+    padding-top: 0.75rem;
+  }
+
+  [data-component="flow"] .flow-page,
+  [data-component="flow"] .flow-page-behind {
+    grid-area: 1 / 1;
+    border: 1px solid var(--flow-rule);
+    border-radius: 2px;
+    background: var(--flow-paper);
+    transition: border-color var(--flow-out);
+  }
+
+  [data-component="flow"] .flow-page-behind:nth-child(1) { transform: translate(0.75rem, -0.75rem); }
+  [data-component="flow"] .flow-page-behind:nth-child(2) { transform: translate(0.375rem, -0.375rem); }
+
+  [data-component="flow"] .flow-page {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.6rem 0.75rem 0.7rem;
+  }
+
+  [data-component="flow"] .flow-page-heading {
+    font-family: var(--font-display, Georgia, serif);
+    font-size: 1.2rem;
+    line-height: 1.2;
+    color: var(--color-text, #15261c);
+  }
+
+  [data-component="flow"] .flow-page-text { font-size: 0.8rem; color: var(--color-muted, #48584e); }
+
+  /* Edit text: only this page's heading changes. Change style: every page restyles. */
+  [data-component="flow"] .flow-stage-area[data-scenario="edit"] .flow-site.is-on {
+    & .flow-page { border-color: var(--flow-path); transition: border-color var(--flow-in); }
+    & .flow-page-heading { color: var(--flow-path); transition: color var(--flow-in); }
+    & .flow-before { opacity: 0; transition: opacity 150ms ease-out; }
+    & .flow-after { opacity: 1; transition: opacity var(--flow-in) 150ms; }
+  }
+
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-page-heading { transition: color var(--flow-out); }
+
+  [data-component="flow"] .flow-stage-area[data-scenario="style"] .flow-site.is-on {
+    & .flow-page, & .flow-page-behind { border-color: var(--flow-path); transition: border-color var(--flow-in); }
+    & .flow-page-heading { font-style: italic; color: var(--flow-path); transition: color var(--flow-in); }
+  }
+
+  /* Wide screens: one horizontal line of slips; rules fill left to right. */
+  @media (min-width: 64rem) {
+    [data-component="flow"] {
+      & [data-field="stations"] { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+    }
+
+    [data-component="flow"] .flow-diagram {
+      grid-template-columns:
+        minmax(0, 12.5fr) minmax(1rem, 3fr) minmax(0, 9fr) minmax(1rem, 3fr) minmax(0, 12.5fr)
+        minmax(1rem, 3fr) minmax(0, 8.5fr) minmax(1rem, 3fr) minmax(0, 11fr);
+      grid-template-rows: auto auto auto;
+      align-items: center;
+      row-gap: 0.6rem;
+      max-width: none;
+      margin-top: 2rem;
+    }
+
+    /* Row 1: what feeds the sources; rows 2–3: the two file cards and their rules; the rest spans both. */
+    [data-component="flow"] .flow-sources-intro { grid-area: 1 / 1; align-self: end; }
+    [data-component="flow"] .flow-content { grid-area: 2 / 1; }
+    [data-component="flow"] .flow-style { grid-area: 3 / 1; }
+    [data-component="flow"] .flow-link-content { grid-area: 2 / 2; }
+    [data-component="flow"] .flow-link-code { grid-area: 3 / 2; }
+    [data-component="flow"] .flow-diagram > :is(.flow-node:not(.flow-sources), .flow-link:not(.flow-link-content, .flow-link-code)) {
+      grid-row: 2 / span 2;
+    }
+
+    /* Foliwake takes both rules: its slip runs the height of the two file cards. */
+    [data-component="flow"] .flow-engine {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    [data-component="flow"] .flow-link {
+      justify-self: stretch;
+      width: auto;
+      height: 1px;
+      margin: 0;
+
+      &::after { inset: -1px 0 0; transform: scaleX(0); transform-origin: left; }
+      &.is-on::after { transform: scaleX(1); }
+    }
+  }
+
+  /* Reduced motion: no loop (flow.js shows the end state); state changes stay, without movement. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-component="flow"] .flow-diagram *,
+    [data-component="flow"] .flow-diagram *::after {
+      transition-duration: 120ms !important;
+      transition-delay: 0ms !important;
+    }
+
+    [data-component="flow"] .flow-release-new { transform: none; }
+  }
+}

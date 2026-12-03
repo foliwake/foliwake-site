@@ -1,0 +1,65 @@
+{
+  "$schema": "../../.foliwake/schemas/block-1.schema.json",
+  "label": {
+    "en": "Publishing flow"
+  },
+  "description": {
+    "en": "How a change goes live: the stations as text, and (with JavaScript) a diagram that plays an edit of text or a change of style."
+  },
+  "fields": [
+    {
+      "name": "title",
+      "type": "heading",
+      "level": 2,
+      "min": 0,
+      "label": {
+        "en": "Title"
+      }
+    },
+    {
+      "name": "stations",
+      "type": "list",
+      "minItems": 2,
+      "maxItems": 6,
+      "label": {
+        "en": "Stations"
+      }
+    },
+    {
+      "name": "note",
+      "type": "text",
+      "min": 0,
+      "max": null,
+      "label": {
+        "en": "Note"
+      }
+    }
+  ],
+  "ui": {
+    "en": {
+      "controls": "Show what happens when you",
+      "editText": "Edit text",
+      "changeStyle": "Change style",
+      "captionEdit": "Edit text: only the changed page is published again. The site code stays as it was.",
+      "captionStyle": "Change style: the site code is released on its own, and every page takes the new look.",
+      "content": "Content",
+      "code": "Site code",
+      "sourcesTitle": "Your content, wherever it lives.",
+      "sourcesLine": "Drupal, Google Docs, Google Drive and Git today. Bring your own source: anything else through a connector plugin.",
+      "foliwake": "Foliwake",
+      "preview": "Preview",
+      "publish": "Publish",
+      "storage": "Your storage",
+      "storageKind": "S3 or R2",
+      "releaseOld": "release 6",
+      "releasePage": "release 7 · 1 page",
+      "releaseCode": "code release · every page",
+      "delivery": "Delivery",
+      "deliveryKind": "Docker or Worker",
+      "site": "Your site",
+      "before": "Hello",
+      "after": "Hello, world",
+      "body": "Some text of the page."
+    }
+  }
+}

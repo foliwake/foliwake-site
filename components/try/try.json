@@ -1,0 +1,44 @@
+{
+  "$schema": "../../.foliwake/schemas/block-1.schema.json",
+  "label": {
+    "en": "Try it"
+  },
+  "description": {
+    "en": "Shell commands to copy, one per list item written as inline code, with notes."
+  },
+  "fields": [
+    {
+      "name": "title",
+      "type": "heading",
+      "level": 2,
+      "min": 0,
+      "label": {
+        "en": "Title"
+      }
+    },
+    {
+      "name": "commands",
+      "type": "list",
+      "minItems": 1,
+      "label": {
+        "en": "Commands"
+      }
+    },
+    {
+      "name": "notes",
+      "type": "text",
+      "min": 0,
+      "max": null,
+      "label": {
+        "en": "Notes"
+      }
+    }
+  ],
+  "ui": {
+    "en": {
+      "copy": "Copy",
+      "copied": "Copied",
+      "failed": "Select and copy"
+    }
+  }
+}

@@ -1,0 +1,427 @@
+/* Site styles of foliwake.org, linked by every page. Visual world: a printer's proof.
+   Pale green-grey proof paper, deep leaf-green ink, one vermilion proofreader's mark. See DESIGN.md.
+   Block styles live next to each block: components/<name>/<name>.css (in @layer blocks).
+   Page sections are styled by their `style` (section metadata): [data-section-style="…"]. */
+
+@layer base, sections, blocks;
+
+/* Fonts: SIL Open Font License 1.1, licences next to the files in styles/fonts/. */
+@font-face {
+  font-family: "Newsreader";
+  src: url("./fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("./fonts/newsreader-latin-opsz-italic.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  src: url("./fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    /* Proof paper and its ink: near-neutral, so the inks carry the colour. */
+    --color-page: #f2f3ef;
+    --color-surface: #e6e8e3;
+    --color-text: #17201b;
+    --color-muted: #4d5651;
+    --color-border: #c5cac4;
+    /* Three inks, each with one job (DESIGN.md): green = the brand and every action; vermilion = proof marks
+       (status, corrections to text); process cyan = site code (code releases, command prompts, crop marks). */
+    --color-accent: #0b603c;
+    --color-accent-ink: #f2f3ef;
+    --color-mark: #b23a1d;
+    --color-process: #0a6584;
+    --color-plate: #f2f3ef;
+    /* The press bed: the dark ground of the command slip and the "how it works" band. */
+    --color-press: #18201c;
+    --color-slip: var(--color-press);
+    --color-slip-text: #eef0ea;
+    --color-slip-muted: #a9b2ad;
+    --color-slip-edge: var(--color-press);
+    --color-slip-prompt: #6ec8e3;
+    /* Text on the press bed (the "how" band). */
+    --band-text: #eef0ea;
+    --band-muted: #b3bbb6;
+    --band-rule: #3a4540;
+    --band-accent: #8fd6a9;
+    --band-accent-ink: #18201c;
+    --band-mark: #ff8d6b;
+    --band-process: #6ec8e3;
+    /* Paper slips laid on the band keep the paper's own ink. */
+    --slip-paper: var(--color-page);
+    --slip-ink: #17201b;
+    --slip-muted: #4d5651;
+    --slip-rule: #c5cac4;
+    --slip-accent: #0b603c;
+    --slip-mark: #b23a1d;
+    --slip-process: #0a6584;
+
+    --font-display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --font-body: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --page-width: 72rem;
+    --gutter: clamp(1rem, 4vw, 2.5rem);
+    --radius: 0.375rem;
+    --space: 1rem;
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    color-scheme: light dark;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-page: #101312;
+      --color-surface: #181c1a;
+      --color-text: #ebe8df;
+      --color-muted: #a9b0ab;
+      --color-border: #2f3632;
+      --color-accent: #8fd6a9;
+      --color-accent-ink: #101312;
+      --color-mark: #ff8d6b;
+      --color-process: #6ec8e3;
+      --color-plate: #ebe8df;
+      --color-press: #090b0a;
+      --color-slip-text: #ebe8df;
+      --color-slip-muted: #9ea6a1;
+      --color-slip-edge: #2f3632;
+      --band-text: #ebe8df;
+      --band-muted: #a9b0ab;
+      --band-rule: #2f3632;
+      --band-accent: #8fd6a9;
+      --band-accent-ink: #101312;
+      --slip-paper: #181c1a;
+      --slip-ink: #ebe8df;
+      --slip-muted: #a9b0ab;
+      --slip-rule: #353d39;
+      --slip-accent: #8fd6a9;
+      --slip-mark: #ff8d6b;
+      --slip-process: #6ec8e3;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--color-text);
+    background: var(--color-page);
+    font-optical-sizing: auto;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    color: var(--color-accent-ink);
+    background: var(--color-accent);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 450;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  p, li { text-wrap: pretty; }
+  img { max-width: 100%; height: auto; }
+  strong { font-weight: 620; }
+
+  a {
+    color: var(--color-accent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-thickness 160ms var(--ease-out);
+  }
+
+  a:hover { text-decoration-thickness: 2px; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  code {
+    font-family: var(--font-code);
+    font-size: 0.9em;
+  }
+
+  /* Markdown tables: <div data-table> scrolls sideways on narrow screens. */
+  [data-table] { overflow-x: auto; margin-block: 1.25rem; }
+  table { border-collapse: collapse; min-width: 100%; }
+  th, td {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-border);
+    text-align: start;
+    vertical-align: top;
+  }
+  th { font-weight: 600; background: var(--color-surface); }
+
+  /* Every section: full width, its content on the page column. */
+  [data-section] {
+    padding-block: clamp(3rem, 8vw, 6rem);
+    padding-inline: max(var(--gutter), (100% - var(--page-width)) / 2);
+  }
+
+  [data-section] > :first-child { margin-top: 0; }
+  [data-section] > :last-child { margin-bottom: 0; }
+
+  /* Do not show a block while the loader (scripts/components.js) is still
+     loading its CSS and JavaScript. Only the loader sets this status, so
+     without JavaScript nothing is hidden and the HTML stays readable. */
+  [data-component][data-component-status="loading"] { visibility: hidden; }
+}
+
+@layer sections {
+  /* The Foliwake wordmark is dark ink on transparent: on the dark page it sits on a paper plate. */
+  @media (prefers-color-scheme: dark) {
+    :is([data-section-style="masthead"], [data-section-style="colophon"]) > p > img {
+      padding: 0.35rem 0.6rem;
+      border-radius: var(--radius);
+      background: var(--color-plate);
+    }
+  }
+
+  /* Masthead: the wordmark and three links. */
+  [data-section-style="masthead"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+
+    & > p { margin: 0; }
+    & img { display: block; width: clamp(7.5rem, 20vw, 9.5rem); }
+    & > p:has(a) { display: flex; gap: 0.5rem 1.5rem; font-size: 0.95rem; font-weight: 520; }
+    & a { display: inline-block; padding-block: 0.6rem; color: var(--color-text); text-decoration: none; }
+    & a:hover { color: var(--color-accent); text-decoration: underline; }
+  }
+
+  /* Hero: the claim, the lead, two calls to action; the early-beta stamp beside them. */
+  [data-section-style="hero"] {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: clamp(2rem, 6vw, 5rem);
+    padding-block: clamp(3.5rem, 10vw, 7.5rem) clamp(3rem, 8vw, 6rem);
+
+    & > h1 {
+      margin: 0 0 clamp(1.75rem, 3vw, 2.5rem);
+      max-width: 16ch;
+      font-size: clamp(2.75rem, 1.1rem + 5.6vw, 5.75rem);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.032em;
+      font-variation-settings: "opsz" 72;
+    }
+
+    /* Crop marks in process cyan at two corners of the sheet: this page is a proof. Decoration only. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 0 solid var(--color-process);
+      pointer-events: none;
+    }
+
+    &::before {
+      top: clamp(1.25rem, 4vw, 2.75rem);
+      left: max(0.25rem, (100% - var(--page-width)) / 2 - 1rem);
+      border-width: 1px 0 0 1px;
+    }
+
+    &::after {
+      bottom: clamp(1.25rem, 3vw, 2rem);
+      right: max(0.25rem, (100% - var(--page-width)) / 2 - 1rem);
+      border-width: 0 1px 1px 0;
+    }
+
+    & > h1 + p {
+      margin: 0 0 2.25rem;
+      max-width: 54ch;
+      font-size: clamp(1.125rem, 1rem + 0.45vw, 1.3rem);
+      line-height: 1.55;
+      color: var(--color-muted);
+    }
+
+    & > h1 + p + p {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem 1.75rem;
+      margin: 0 0 1.25rem;
+      font-weight: 560;
+    }
+
+    /* The plain facts under the calls to action: licence and how it runs. */
+    & > h1 + p + p + p {
+      margin: 0 0 3rem;
+      font-size: 0.95rem;
+      color: var(--color-muted);
+    }
+
+    & > h1 + p + p > a:first-child {
+      display: inline-block;
+      padding: 0.8rem 1.4rem;
+      border-radius: var(--radius);
+      color: var(--color-accent-ink);
+      background: var(--color-accent);
+      text-decoration: none;
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 6px 16px -8px color-mix(in srgb, var(--color-accent) 55%, transparent);
+      transition: transform 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+    }
+
+    & > h1 + p + p > a:first-child:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgb(0 0 0 / 0.14), 0 10px 22px -10px color-mix(in srgb, var(--color-accent) 60%, transparent);
+    }
+
+    & > h1 + p + p > a:first-child:active { transform: translateY(0); }
+
+    & > [data-component="stamp"] + p {
+      margin: 0.4rem 0 0;
+      font-size: 0.95rem;
+      color: var(--color-muted);
+    }
+
+    /* The links beside the stamp: a wrapping row, touch targets of at least 44px. */
+    & > [data-component="stamp"] + p {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 1.25rem;
+    }
+
+    & > [data-component="stamp"] + p > a {
+      display: inline-block;
+      padding-block: 0.6rem;
+    }
+  }
+
+  @media (min-width: 60rem) {
+    [data-section-style="hero"] {
+      grid-template-columns: minmax(0, 1fr) 19rem;
+      grid-template-rows: auto auto auto 1fr;
+
+      /* The headline runs across the whole sheet; the lead and the stamp share the row under it. */
+      & > h1 { grid-column: 1 / -1; }
+      & > h1 + p, & > h1 + p + p, & > h1 + p + p + p { grid-column: 1; }
+      & > h1 + p + p + p { margin-bottom: 0; }
+
+      & > [data-component="stamp"] {
+        grid-column: 2;
+        grid-row: 2 / span 2;
+        align-self: start;
+        margin-top: 0.25rem;
+      }
+
+      & > [data-component="stamp"] + p {
+        grid-column: 2;
+        grid-row: 4;
+        align-self: start;
+        margin: 0;
+        padding-inline: 1.5rem;
+      }
+    }
+  }
+
+  /* How it works: the press bed, full bleed and dark in both themes; the diagram's paper slips lie on it.
+     The band's own text takes the band inks; flow.css gives the slips back the paper's ink. */
+  [data-section-style="how"] {
+    --color-text: var(--band-text);
+    --color-muted: var(--band-muted);
+    --color-border: var(--band-rule);
+    --color-accent: var(--band-accent);
+    --color-accent-ink: var(--band-accent-ink);
+    color: var(--color-text);
+    background: var(--color-press);
+    border-block: 1px solid var(--band-rule);
+
+    /* The block's path inks, light enough for the band (flow.css reads them as its host inks). */
+    --flow-host-edit-ink: var(--band-mark);
+    --flow-host-code-ink: var(--band-process);
+  }
+
+  /* Why: its columns run on into "what it is not", so the two read as one argument. */
+  [data-section-style="why"] { padding-bottom: clamp(1.5rem, 4vw, 3rem); }
+
+  /* What it is not: the heading beside a ruled list. */
+  [data-section-style="not"] {
+    display: grid;
+    padding-top: clamp(1.5rem, 4vw, 3rem);
+    gap: 1rem 4rem;
+    border-bottom: 1px solid var(--color-border);
+
+    & > h2 { margin: 0; font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem); }
+
+    & > ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-width: 62ch;
+    }
+
+    & li {
+      padding-block: 1rem;
+      border-top: 1px solid var(--color-border);
+      color: var(--color-muted);
+    }
+
+    & li:last-child { border-bottom: 1px solid var(--color-border); }
+    & li strong { color: var(--color-text); }
+  }
+
+  @media (min-width: 60rem) {
+    [data-section-style="not"] { grid-template-columns: 19rem minmax(0, 1fr); }
+  }
+
+  /* Try it: the heading and what you need, the commands, then a pointer to the full quickstart. */
+  [data-section-style="try"] > h2 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
+  }
+
+  [data-section-style="try"] > p {
+    max-width: 62ch;
+    margin-top: 1.5rem;
+    color: var(--color-muted);
+  }
+
+  [data-section-style="try"] > h2 + p { margin: 0 0 2rem; }
+
+  /* Colophon: the wordmark, links and how this page is made. */
+  [data-section-style="colophon"] {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: 3rem 4rem;
+    border-top: 1px solid var(--color-border);
+    font-size: 0.95rem;
+    color: var(--color-muted);
+
+    & > p { margin: 0; max-width: 62ch; }
+    & img { display: block; width: 8rem; }
+    & > p:has(a) { display: flex; flex-wrap: wrap; gap: 0 1.75rem; font-weight: 520; }
+    & > p:has(a) > a { display: inline-block; padding-block: 0.6rem; }
+  }
+}

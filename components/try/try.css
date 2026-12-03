@@ -1,0 +1,108 @@
+/* try: shell commands on a dark slip, each with a prompt and (with JavaScript) a copy button.
+   HTML: <div data-component="try">[<h2 data-field="title">]<ul data-field="commands"><li data-item><code>…</code>
+   </li>…</ul>[<div data-field="notes"><p>…</div>]. try.js adds .try-comment spans and copy buttons. */
+
+@layer blocks {
+  [data-component="try"] {
+    & [data-field="title"] {
+      margin: 0 0 2rem;
+      font-size: clamp(1.9rem, 1.4rem + 1.8vw, 2.6rem);
+    }
+
+    & [data-field="commands"] {
+      margin: 0;
+      padding: 1.25rem 0;
+      list-style: none;
+      border-radius: var(--radius, 0.375rem);
+      color: var(--color-slip-text, #eef0e4);
+      background: var(--color-slip, #10291d);
+      border: 1px solid var(--color-slip-edge, transparent);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 18px 40px -24px rgb(0 0 0 / 0.55);
+    }
+
+    & [data-item] {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.45rem 1rem 0.45rem 1.25rem;
+    }
+
+    & [data-item] code {
+      flex: 1;
+      min-width: 0;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      color: inherit;
+      /* A wrapped command hangs under its first character, not under the "$ " prompt. */
+      padding-inline-start: 2ch;
+      text-indent: -2ch;
+    }
+
+    & [data-item] code::before {
+      content: "$ ";
+      color: var(--color-slip-prompt, #6ec8e3);
+      user-select: none;
+    }
+
+    & .try-comment { color: var(--color-slip-muted, #9fb8a8); white-space: pre-wrap; }
+
+    & .try-copy {
+      flex: none;
+      min-width: 4.75rem;
+      padding: 0.35rem 0.7rem;
+      border: 1px solid color-mix(in srgb, var(--color-slip-text, #eef0e4) 28%, transparent);
+      border-radius: 0.25rem;
+      font: 500 0.8rem/1.2 var(--font-body, system-ui, sans-serif);
+      color: var(--color-slip-text, #eef0e4);
+      background: transparent;
+      cursor: pointer;
+      transition: background-color 160ms ease-out, border-color 160ms ease-out;
+    }
+
+    & .try-copy:hover { background: color-mix(in srgb, var(--color-slip-text, #eef0e4) 10%, transparent); }
+
+    & .try-copy:focus-visible {
+      outline: 2px solid var(--color-slip-text, #eef0e4);
+      outline-offset: 2px;
+    }
+
+    & .try-copy[data-state="copied"] { border-color: currentColor; }
+
+    /* try.js announces "Copied" here; visible only to assistive technology. */
+    & .try-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    & [data-field="notes"] { margin-top: 1.5rem; max-width: 62ch; }
+    & [data-field="notes"] p { margin: 0 0 0.75rem; color: var(--color-muted, #48584e); }
+    & [data-field="notes"] p:last-child { margin-bottom: 0; }
+
+    & [data-field="notes"] code {
+      padding: 0.1rem 0.35rem;
+      border-radius: 0.2rem;
+      color: var(--color-text, #15261c);
+      background: var(--color-surface, #e1e8df);
+      white-space: nowrap;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    [data-component="try"] {
+      & [data-item] { align-items: flex-start; padding-inline: 1rem 0.75rem; }
+      & [data-item] code { font-size: 0.85rem; }
+      & .try-copy { min-width: 0; }
+      & .try-comment { display: block; text-indent: 0; }
+    }
+  }
+
+  /* Touch screens: copy buttons are at least 44px tall. */
+  @media (pointer: coarse) {
+    [data-component="try"] .try-copy { min-height: 2.75rem; }
+  }
+}

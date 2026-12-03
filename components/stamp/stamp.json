@@ -1,0 +1,9 @@
+{
+  "$schema": "../../.foliwake/schemas/block-1.schema.json",
+  "label": { "en": "Status stamp" },
+  "description": { "en": "A short status notice, set like a proofreader's stamp." },
+  "fields": [
+    { "name": "title", "type": "heading", "level": 2, "label": { "en": "Status" } },
+    { "name": "text", "type": "text", "min": 1, "max": null, "label": { "en": "Text" } }
+  ]
+}
