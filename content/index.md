@@ -11,18 +11,6 @@ authoring: blocks-v3
 
 :::section-metadata
 
-style: masthead
-
-:::
-
-![Foliwake](./images/foliwake-logo.png)
-
-[Docs](https://docs.foliwake.org/) [SDK](https://sdk.foliwake.org/) [GitHub](https://github.com/foliwake/foliwake)
-
----
-
-:::section-metadata
-
 style: hero
 
 :::
@@ -141,18 +129,3 @@ Your site is then live at `http://my-site.live.localhost:8080/`.
 :::
 
 The [quickstart](https://docs.foliwake.org/guide/quickstart) walks through each step, then a change and a rollback.
-
----
-
-:::section-metadata
-
-style: colophon
-
-:::
-
-![](./images/foliwake-logo.png)
-
-[Documentation](https://docs.foliwake.org/) [SDK for blocks and apps](https://sdk.foliwake.org/) [Source on GitHub](https://github.com/foliwake/foliwake)
-
-This page is built with Foliwake: Markdown, four blocks and one stylesheet. Foliwake is open source under the
-Apache License 2.0.
