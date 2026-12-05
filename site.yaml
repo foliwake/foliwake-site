@@ -5,3 +5,13 @@ version: 1
 chrome:
   header: /nav
   footer: /footer
+# Browser icon, toolbar colour and link previews. The theme colours are the page grounds of styles/styles.css.
+# The card styles/social.png is rendered from tools/social/social.html: node tools/social/render.mjs
+head:
+  icon: styles/icons/favicon.svg
+  appleTouchIcon: styles/icons/apple-touch-icon.png
+  themeColor:
+    light: "#f2f3ef"
+    dark: "#101312"
+  siteName: Foliwake
+  image: styles/social.png

@@ -10,6 +10,6 @@
     "check:pages": "foliwake page check"
   },
   "foliwake": {
-    "cli": "0.11.1"
+    "cli": "0.12.0"
   }
 }

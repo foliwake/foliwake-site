@@ -1,0 +1,110 @@
+<!doctype html>
+<!-- The link-preview card of foliwake.org (styles/social.png, 1200 × 630). Regenerate: node tools/social/render.mjs -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foliwake link preview card</title>
+<style>
+  @font-face {
+    font-family: "Newsreader";
+    src: url("/styles/fonts/newsreader-latin-opsz-normal.woff2") format("woff2");
+    font-weight: 200 800;
+  }
+
+  @font-face {
+    font-family: "Schibsted Grotesk";
+    src: url("/styles/fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+    font-weight: 400 900;
+  }
+
+  /* Tokens of styles/styles.css (light theme): proof paper, press ink, vermilion mark, process cyan. */
+  :root {
+    --paper: #f2f3ef;
+    --ink: #17201b;
+    --muted: #4d5651;
+    --mark: #b23a1d;
+    --process: #0a6584;
+  }
+
+  html, body {
+    margin: 0;
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+
+  .sheet {
+    position: relative;
+    box-sizing: border-box;
+    width: 1200px;
+    height: 630px;
+    padding: 64px 96px 72px 88px;
+    display: flex;
+    flex-direction: column;
+    color: var(--ink);
+    font-family: "Schibsted Grotesk", sans-serif;
+  }
+
+  /* Crop marks at two opposite corners, as on the hero sheet of the page. */
+  .crop {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border: 0 solid var(--process);
+  }
+
+  .crop.top { top: 32px; left: 40px; border-width: 3px 0 0 3px; }
+  .crop.bottom { bottom: 32px; right: 40px; border-width: 0 3px 3px 0; }
+
+  .wordmark { height: 120px; margin: -22px 0 0 -34px; align-self: flex-start; }
+
+  h1 {
+    margin: auto 0 0;
+    max-width: 22ch;
+    font-family: "Newsreader", serif;
+    font-size: 108px;
+    font-weight: 420;
+    line-height: 0.98;
+    letter-spacing: -0.032em;
+    font-variation-settings: "opsz" 72;
+  }
+
+  .foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-top: 40px;
+  }
+
+  .address { font-size: 30px; font-weight: 560; color: var(--muted); }
+
+  /* The proofreader's stamp: double rule in vermilion, tilted like the stamp block of the page. */
+  .stamp {
+    padding: 14px 24px 15px;
+    border: 3px solid var(--mark);
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 7px var(--mark);
+    background: color-mix(in srgb, var(--mark) 5%, var(--paper));
+    color: var(--mark);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transform: rotate(-3deg);
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <span class="crop top"></span>
+  <span class="crop bottom"></span>
+  <img class="wordmark" src="/content/images/foliwake-logo.png" alt="Foliwake">
+  <h1>Publish exactly the preview you approved</h1>
+  <div class="foot">
+    <span class="address">foliwake.org</span>
+    <span class="stamp">Proof approved</span>
+  </div>
+</div>
+</body>
+</html>

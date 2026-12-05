@@ -85,3 +85,16 @@ buttons still switch it. Hover: link underline thickens; the primary button lift
 ## Bans kept
 
 No eyebrow labels, no gradient text, no glass, no icon-card grid, no hero metrics, no invented proof.
+
+## Icons and link preview
+
+Set in `site.yaml` `head`:
+
+- `styles/icons/favicon.svg`: the sprig of the logo (stem and three leaves), drawn to read at 16 px; logo green on
+  light tabs, the dark theme's green under `prefers-color-scheme: dark`. `apple-touch-icon.png` (180 × 180) is the
+  same mark on proof paper.
+- `themeColor`: the page grounds, `#f2f3ef` light and `#101312` dark.
+- `styles/social.png` (1200 × 630): the proof sheet as a card: wordmark, the headline in Newsreader, the vermilion
+  "Proof approved" stamp and two cyan crop marks. Source `tools/social/social.html`, rendered with
+  `node tools/social/render.mjs` (headless Chromium, then a 64-colour palette: images stay small because the whole
+  Git history goes with each code release).
