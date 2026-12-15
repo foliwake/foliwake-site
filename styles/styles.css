@@ -200,7 +200,7 @@
     }
   }
 
-  /* Masthead: the wordmark and three links. */
+  /* Masthead: the wordmark and four links. */
   [data-section-style="masthead"] {
     display: flex;
     flex-wrap: wrap;
@@ -215,6 +215,18 @@
     & > p:has(a) { display: flex; gap: 0.5rem 1.5rem; font-size: 0.95rem; font-weight: 520; }
     & a { display: inline-block; padding-block: 0.6rem; color: var(--color-text); text-decoration: none; }
     & a:hover { color: var(--color-accent); text-decoration: underline; }
+
+    /* The GitHub mark before its link, in the colour of the text. Octicons, MIT: styles/icons/github.LICENSE.txt. */
+    & a[href^="https://github.com/"]::before {
+      content: "";
+      display: inline-block;
+      width: 1.1em;
+      height: 1.1em;
+      margin-inline-end: 0.4em;
+      vertical-align: -0.18em;
+      background: currentColor;
+      mask: url("./icons/github.svg") center / contain no-repeat;
+    }
   }
 
   /* Hero: the claim, the lead, two calls to action; the early-beta stamp beside them. */

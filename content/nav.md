@@ -15,4 +15,4 @@ style: masthead
 
 ![Foliwake](./images/foliwake-logo.png)
 
-[Docs](https://docs.foliwake.org/) [SDK](https://sdk.foliwake.org/) [GitHub](https://github.com/foliwake/foliwake)
+[Showroom](https://showroom.foliwake.org/) [Docs](https://docs.foliwake.org/) [SDK](https://sdk.foliwake.org/) [GitHub](https://github.com/foliwake/foliwake)
