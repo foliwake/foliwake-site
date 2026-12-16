@@ -1,10 +1,10 @@
 ---
 id: home
 path: /
-title: Foliwake — publish exactly the preview you approved
+title: 'Foliwake: publish websites from Drupal, Google Docs or Git'
 description: >-
-  Foliwake takes content from where you write it, shows you a preview and publishes a fast website that keeps
-  running without your CMS. Open source, self-hosted, early beta.
+  Open-source publishing engine: websites from Drupal, Google Docs, Google Drive or Git as fast, finished pages
+  that keep running without the CMS. Self-hosted, early beta.
 lang: en
 authoring: blocks-v3
 ---
