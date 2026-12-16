@@ -1,5 +1,7 @@
 # foliwake-landing
 
+The source of [foliwake.org](https://foliwake.org), the website of Foliwake.
+
 The frontend of a Foliwake site: blocks, styles and a few local pages to work with. Created with `create-foliwake` 0.11.0 (template `examples`).
 
 ```text
