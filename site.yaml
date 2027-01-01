@@ -1,4 +1,6 @@
 version: 1
+# /sitemap.xml lists every live page that anybody may read, without the header and the footer.
+sitemap: true
 # No `authoring` default: each page names its dialect in its front matter (`authoring: blocks-v3`).
 # A default here would apply to the pages of every content source of the site, and a site with a
 # Drupal or Google Docs source refuses it: their pages cannot be written in blocks-v3.
